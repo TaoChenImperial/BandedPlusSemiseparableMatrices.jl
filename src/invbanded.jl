@@ -79,6 +79,8 @@ end
 Base.Matrix{T}(X::GivensWeightMatrix) where T = copyto!(Matrix{T}(undef, size(X)...), X)
 Base.Matrix(X::GivensWeightMatrix{T}) where T = Matrix{T}(X)
 Base.Array(X::GivensWeightMatrix) = Matrix(X)
+# needed by isapprox; the generic fallback iterates via getindex, O(n³)
+LinearAlgebra.norm(X::GivensWeightMatrix, p::Real=2) = norm(Matrix(X), p)
 
 # Broadcasting: densify any GivensWeightMatrix arguments via the fast copyto! (rather than
 # entrywise getindex) and re-broadcast. This also covers A ± X for any AbstractMatrix A,
