@@ -1,6 +1,6 @@
 using SemiseparableMatrices, BandedMatrices, LazyArrays, MatrixFactorizations, LinearAlgebra, Test
 import SemiseparableMatrices: GivensWeightMatrix
-
+import SemiseparableMatrices: BandedInverseMatrix
 
 @testset "Inverse of banded" begin
     @testset "Bidiagonal" begin
@@ -111,6 +111,17 @@ import SemiseparableMatrices: GivensWeightMatrix
             dest = zeros(n, n)
             dest .= UpperTriangular(A) .- X
             @test dest ≈ UpperTriangular(A) - Xd
+        end
+    end
+
+    @testset "Inverse of banded matrices via QR" begin
+        @testset "n = $n, (ℓ,m) = ($ℓ,$m)" for n in (1, 10, 100, 200), (ℓ,m) in ((1,1), (2,3), (3,1), (0,2), (2,0))
+            B = brandn(n, n, ℓ, m)
+            B[band(0)] .= 2 .+ rand(n) # well conditioned
+            X = BandedInverseMatrix(ApplyArray(inv, B))
+            @test size(X.lower.p, 1) == max(ℓ, 1) && size(X.upper.p, 1) == max(m, 1) # state dimensions
+            @test X ≈ inv(Matrix(B))
+            @test [X[i,j] for i = 1:n, j = 1:n] ≈ inv(Matrix(B))
         end
     end
 end
